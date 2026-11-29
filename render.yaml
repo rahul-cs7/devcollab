@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: devcollab
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGODB_DB_NAME
+        value: devcollab
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
