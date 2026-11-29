@@ -1,0 +1,8 @@
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import User from '../models/User.js';
+const session=user=>({token:jwt.sign({id:user._id},process.env.JWT_SECRET,{expiresIn:'7d'}),user:{id:user._id,name:user.name,email:user.email}});
+export async function signup(req,res){const {name,email,password}=req.body;if(typeof name!=='string'||!name.trim()||typeof email!=='string'||!/^\S+@\S+\.\S+$/.test(email)||typeof password!=='string'||password.length<8||password.length>128)return res.status(400).json({message:'Enter a name, valid email, and password of 8–128 characters.'});const user=await User.create({name,email,password:await bcrypt.hash(password,12)});res.status(201).json(session(user));}
+export async function login(req,res){const {email,password}=req.body;if(typeof email!=='string'||typeof password!=='string')return res.status(400).json({message:'Email and password are required.'});const user=await User.findOne({email:email.toLowerCase().trim()}).select('+password');if(!user||!await bcrypt.compare(password,user.password))return res.status(401).json({message:'Incorrect email or password.'});res.json(session(user));}
+export async function me(req,res){const user=await User.findById(req.user.id);if(!user)return res.status(401).json({message:'Account not found.'});res.json({id:user._id,name:user.name,email:user.email});}
+export async function update(req,res){if(typeof req.body.name!=='string'||!req.body.name.trim())return res.status(400).json({message:'Name is required.'});res.json(await User.findByIdAndUpdate(req.user.id,{name:req.body.name.trim()},{new:true,runValidators:true}));}

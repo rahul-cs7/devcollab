@@ -1,0 +1,21 @@
+{
+  "name": "devcollab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -k \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm start -w server",
+    "test": "npm test -w server",
+    "db:setup": "node server/scripts/setupDatabase.js",
+    "test:persistence": "node server/scripts/verifyPersistence.js"
+  },
+  "devDependencies": {
+    "concurrently": "9.1.2"
+  }
+}
